@@ -1,0 +1,5 @@
+<resources>
+    <string name="widget_label">MoonSaver – 電池</string>
+    <string name="widget_small_label">MoonSaver 迷你</string>
+    <string name="widget_desc">電量、狀態與您選擇的項目</string>
+</resources>

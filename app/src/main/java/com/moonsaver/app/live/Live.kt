@@ -355,10 +355,13 @@ class BatteryWidget : AppWidgetProvider() {
     }
 
     companion object {
+        /** Met à jour tous les widgets MoonSaver (grand et mini). */
         fun updateAll(context: Context, b: BatterySnapshot) {
             val manager = AppWidgetManager.getInstance(context) ?: return
             val ids = manager.getAppWidgetIds(ComponentName(context, BatteryWidget::class.java))
             if (ids.isNotEmpty()) render(context, manager, ids, b)
+            val small = manager.getAppWidgetIds(ComponentName(context, BatteryWidgetSmall::class.java))
+            if (small.isNotEmpty()) BatteryWidgetSmall.render(context, manager, small, b)
         }
 
         private fun render(context: Context, manager: AppWidgetManager, ids: IntArray, b: BatterySnapshot) {
@@ -384,6 +387,28 @@ class BatteryWidget : AppWidgetProvider() {
             val manager = AppWidgetManager.getInstance(context) ?: return false
             if (!manager.isRequestPinAppWidgetSupported) return false
             return manager.requestPinAppWidget(ComponentName(context, BatteryWidget::class.java), null, null)
+        }
+    }
+}
+
+/** Widget mini 1×1 : seulement la jauge (le plus économe à dessiner). */
+class BatteryWidgetSmall : AppWidgetProvider() {
+
+    override fun onUpdate(context: Context, manager: AppWidgetManager, ids: IntArray) {
+        render(context, manager, ids, BatteryReader.read(context, Prefs(context)))
+    }
+
+    companion object {
+        fun render(context: Context, manager: AppWidgetManager, ids: IntArray, b: BatterySnapshot) {
+            val rv = RemoteViews(context.packageName, R.layout.widget_small)
+            rv.setImageViewBitmap(R.id.ws_gauge, LiveDisplay.gauge(b.level, b.isCharging))
+            val pi = PendingIntent.getActivity(
+                context, 12,
+                Intent(context, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+                PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
+            )
+            rv.setOnClickPendingIntent(R.id.ws_root, pi)
+            manager.updateAppWidget(ids, rv)
         }
     }
 }

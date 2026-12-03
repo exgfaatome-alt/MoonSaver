@@ -238,6 +238,34 @@ interface S {
     val liveChannelDesc: String
     val liveOnLine: String
 
+    // Notifications téléphone et montre
+    val watchTitle: String
+    val watchDesc: String
+    val lowAlertTitle: String
+    fun lowAlertDesc(th: Int): String
+    val plugAlertTitle: String
+    val plugAlertDesc: String
+    val stepAlertTitle: String
+    val stepAlertDesc: String
+    val watchHowToTitle: String
+    val watchHowTo: String
+    val watchLiveNote: String
+    val watchDndWarning: String
+    val watchTest: String
+    val watchTestSent: String
+    val watchBlocked: String
+    val openGarmin: String
+    val garminMissing: String
+    val widgetHelp: String
+    fun notifLowTitle(level: Int): String
+    val notifLowText: String
+    fun notifPluggedTitle(level: Int, src: String): String
+    fun notifUnpluggedTitle(level: Int): String
+    val notifChargeStarted: String
+    fun notifStepTitle(level: Int): String
+    val watchTestTitle: String
+    fun watchTestText(level: Int, status: String): String
+
     // Notifications
     val notifChannel: String
     val notifChannelDesc: String
@@ -549,6 +577,38 @@ object Fr : S {
     override val liveChannelDesc = "Niveau de charge permanent, sans son ni vibration"
     override val liveOnLine = "Mode actif : widget et notification en direct"
 
+    override val watchTitle = "Notifications téléphone et montre"
+    override val watchDesc =
+        "Votre montre (Garmin vívoactive 5 ou autre) reçoit les notifications de MoonSaver via son application compagnon. Choisissez les événements à envoyer :"
+    override val lowAlertTitle = "Batterie faible"
+    override fun lowAlertDesc(th: Int) = "Quand le niveau descend à $th %"
+    override val plugAlertTitle = "Branchement et débranchement"
+    override val plugAlertDesc = "Avec le temps de charge ou l'autonomie estimés"
+    override val stepAlertTitle = "Paliers de 10 %"
+    override val stepAlertDesc = "Un point rapide à chaque dizaine (80 %, 70 %…)"
+    override val watchHowToTitle = "Activer sur la montre Garmin"
+    override val watchHowTo =
+        "1. Ouvrez Garmin Connect → Menu → Paramètres → Notifications → Notifications des applications.\n2. Activez MoonSaver.\n3. Sur la montre : Paramètres → Connectivité → Téléphone → Notifications → activé.\n4. Touchez « Envoyer un test » ci-dessous."
+    override val watchLiveNote =
+        "La notification permanente du Mode actif n'est pas transmise aux montres (Android et Garmin ignorent les notifications permanentes) : ce sont ces alertes qui vont sur la montre."
+    override val watchDndWarning =
+        "Attention : Garmin Connect respecte le mode Ne pas déranger du téléphone. Si le Mode veille active Ne pas déranger, la montre ne vibrera pas pendant la plage horaire."
+    override val watchTest = "Envoyer un test"
+    override val watchTestSent = "Test envoyé : il doit apparaître sur la montre dans quelques secondes."
+    override val watchBlocked = "Les notifications de MoonSaver sont bloquées dans les réglages Android."
+    override val openGarmin = "Ouvrir Garmin Connect"
+    override val garminMissing = "Garmin Connect n'est pas installé sur ce téléphone."
+    override val widgetHelp =
+        "Widget absent de la liste ? Cherchez « MoonSaver – Batterie » ou « MoonSaver mini » dans les widgets, puis redémarrez le téléphone si besoin (certains lanceurs ne rafraîchissent leur liste qu'au redémarrage)."
+    override fun notifLowTitle(level: Int) = "Batterie faible : $level %"
+    override val notifLowText = "Branchez le chargeur ou activez l'économiseur de batterie."
+    override fun notifPluggedTitle(level: Int, src: String) = "Branché à $level % ($src)"
+    override fun notifUnpluggedTitle(level: Int) = "Débranché à $level %"
+    override val notifChargeStarted = "Charge en cours"
+    override fun notifStepTitle(level: Int) = "Batterie à $level %"
+    override val watchTestTitle = "MoonSaver · test"
+    override fun watchTestText(level: Int, status: String) = "Batterie $level % · $status"
+
     override val notifChannel = "Alertes batterie"
     override val notifChannelDesc = "Fin de charge et surchauffe"
     override fun notifChargeTitle(level: Int) = "Batterie à $level %"
@@ -820,6 +880,38 @@ object En : S {
     override val liveChannelDesc = "Permanent charge level, no sound or vibration"
     override val liveOnLine = "Active mode: live widget and notification"
 
+    override val watchTitle = "Phone and watch notifications"
+    override val watchDesc =
+        "Your watch (Garmin vívoactive 5 or other) receives MoonSaver notifications through its companion app. Choose which events to send:"
+    override val lowAlertTitle = "Low battery"
+    override fun lowAlertDesc(th: Int) = "When the level drops to $th%"
+    override val plugAlertTitle = "Plugged in and unplugged"
+    override val plugAlertDesc = "With estimated charge time or time remaining"
+    override val stepAlertTitle = "10% steps"
+    override val stepAlertDesc = "A quick update at each step (80%, 70%…)"
+    override val watchHowToTitle = "Turn on for a Garmin watch"
+    override val watchHowTo =
+        "1. Open Garmin Connect → Menu → Settings → Notifications → App Notifications.\n2. Turn on MoonSaver.\n3. On the watch: Settings → Connectivity → Phone → Notifications → On.\n4. Tap \"Send a test\" below."
+    override val watchLiveNote =
+        "The permanent Active mode notification is not sent to watches (Android and Garmin skip ongoing notifications): these alerts are what reach the watch."
+    override val watchDndWarning =
+        "Note: Garmin Connect follows the phone's Do Not Disturb. If Standby mode turns on Do Not Disturb, the watch will not vibrate during those hours."
+    override val watchTest = "Send a test"
+    override val watchTestSent = "Test sent: it should appear on the watch within a few seconds."
+    override val watchBlocked = "MoonSaver notifications are blocked in Android settings."
+    override val openGarmin = "Open Garmin Connect"
+    override val garminMissing = "Garmin Connect is not installed on this phone."
+    override val widgetHelp =
+        "Widget not in the list? Look for \"MoonSaver – Battery\" or \"MoonSaver mini\" in widgets, then restart the phone if needed (some launchers only refresh their list after a restart)."
+    override fun notifLowTitle(level: Int) = "Low battery: $level%"
+    override val notifLowText = "Plug in the charger or turn on battery saver."
+    override fun notifPluggedTitle(level: Int, src: String) = "Plugged in at $level% ($src)"
+    override fun notifUnpluggedTitle(level: Int) = "Unplugged at $level%"
+    override val notifChargeStarted = "Charging"
+    override fun notifStepTitle(level: Int) = "Battery at $level%"
+    override val watchTestTitle = "MoonSaver · test"
+    override fun watchTestText(level: Int, status: String) = "Battery $level% · $status"
+
     override val notifChannel = "Battery alerts"
     override val notifChannelDesc = "Charge limit and overheating"
     override fun notifChargeTitle(level: Int) = "Battery at $level%"
@@ -1084,6 +1176,34 @@ object ZhTw : S {
     override val liveChannel = "常駐模式"
     override val liveChannelDesc = "持續顯示電量，無聲音與震動"
     override val liveOnLine = "常駐模式：即時小工具與通知"
+
+    override val watchTitle = "手機與手錶通知"
+    override val watchDesc = "您的手錶（Garmin vívoactive 5 或其他）會透過配套 App 接收 MoonSaver 的通知。請選擇要傳送的事件："
+    override val lowAlertTitle = "電量不足"
+    override fun lowAlertDesc(th: Int) = "電量降到 $th% 時"
+    override val plugAlertTitle = "接上與拔除電源"
+    override val plugAlertDesc = "附上預估充電時間或剩餘使用時間"
+    override val stepAlertTitle = "每 10% 提醒"
+    override val stepAlertDesc = "每到一個整十（80%、70%…）快速通知一次"
+    override val watchHowToTitle = "在 Garmin 手錶上啟用"
+    override val watchHowTo =
+        "1. 開啟 Garmin Connect → 選單 → 設定 → 通知 → 應用程式通知。\n2. 開啟 MoonSaver。\n3. 在手錶上：設定 → 連線 → 手機 → 通知 → 開啟。\n4. 點選下方的「傳送測試」。"
+    override val watchLiveNote = "常駐模式的持續通知不會傳到手錶（Android 與 Garmin 會略過持續通知）；傳到手錶的是這些提醒。"
+    override val watchDndWarning = "注意：Garmin Connect 會遵循手機的勿擾模式。若待機模式開啟勿擾，手錶在該時段內不會震動。"
+    override val watchTest = "傳送測試"
+    override val watchTestSent = "已傳送測試：幾秒內應會出現在手錶上。"
+    override val watchBlocked = "MoonSaver 的通知已在 Android 設定中被封鎖。"
+    override val openGarmin = "開啟 Garmin Connect"
+    override val garminMissing = "此手機未安裝 Garmin Connect。"
+    override val widgetHelp = "清單中找不到小工具？請在小工具中尋找「MoonSaver – 電池」或「MoonSaver 迷你」，必要時重新啟動手機（部分桌面只在重新啟動後更新清單）。"
+    override fun notifLowTitle(level: Int) = "電量不足：$level%"
+    override val notifLowText = "請接上充電器或開啟省電模式。"
+    override fun notifPluggedTitle(level: Int, src: String) = "於 $level% 接上電源（$src）"
+    override fun notifUnpluggedTitle(level: Int) = "於 $level% 拔除電源"
+    override val notifChargeStarted = "充電中"
+    override fun notifStepTitle(level: Int) = "電量 $level%"
+    override val watchTestTitle = "MoonSaver · 測試"
+    override fun watchTestText(level: Int, status: String) = "電量 $level% · $status"
 
     override val notifChannel = "電池提醒"
     override val notifChannelDesc = "充電上限與過熱"

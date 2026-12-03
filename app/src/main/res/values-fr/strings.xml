@@ -1,0 +1,5 @@
+<resources>
+    <string name="widget_label">MoonSaver – Batterie</string>
+    <string name="widget_small_label">MoonSaver mini</string>
+    <string name="widget_desc">Niveau de charge, état et éléments choisis</string>
+</resources>

@@ -27,6 +27,13 @@ Langues : **Français, English, 繁體中文** (choix dans Réglages, ou langue 
 - bouton **« Réglage le plus économe »** ; relance automatique après redémarrage ou mise à jour.
 
 Même sans Mode actif, le widget se met à jour à chaque relevé (15 min).
+Deux widgets dans la liste : **MoonSaver – Batterie** (3×1) et **MoonSaver mini** (1×1, jauge seule).
+
+### Notifications sur la montre (Garmin vívoactive 5…)
+Réglages → **Notifications téléphone et montre** : fin de charge, surchauffe, batterie faible, branchement/débranchement, paliers de 10 %, bouton **Envoyer un test**.
+Dans Garmin Connect : Menu → Paramètres → Notifications → Notifications des applications → activer **MoonSaver**.
+La notification permanente du Mode actif n'est pas transmise aux montres ; ce sont ces alertes ponctuelles qui le sont.
+Garmin Connect respecte le mode Ne pas déranger du téléphone : si le Mode veille l'active, la montre ne vibre pas pendant la plage horaire.
 
 ### Faible consommation en veille
 Aucun service permanent. Un relevé toutes les 15 min (ou 30/60), regroupé par Android avec les autres tâches. Vérifications plus fréquentes uniquement chargeur branché. Les mesures en direct s'arrêtent dès que l'appli n'est plus à l'écran.

@@ -188,6 +188,44 @@ object Monitor {
             }
         }
 
+        // Batterie faible
+        if (!s.isPlugged && p.lowAlertEnabled && s.level <= p.lowThreshold && !p.lowAlertSent) {
+            Notifier.notify(context, 3, str.notifLowTitle(s.level), str.notifLowText)
+            p.lowAlertSent = true
+        }
+        if (s.isPlugged || s.level > p.lowThreshold + 5) p.lowAlertSent = false
+
+        // Branchement / débranchement
+        val design = BatteryInfo.designCapacity(context, p)
+        val eta = BatteryInfo.timeEstimateMinutes(s, p, design)
+        val plugNow = if (s.isPlugged) 1 else 0
+        if (p.plugAlertEnabled && p.lastPlugged >= 0 && plugNow != p.lastPlugged) {
+            if (s.isPlugged) {
+                Notifier.notify(
+                    context, 4, str.notifPluggedTitle(s.level, BatteryInfo.sourceLabel(s.plugged, str)),
+                    eta?.let { str.fullIn(str.duration(it)) } ?: str.notifChargeStarted,
+                )
+            } else {
+                Notifier.notify(
+                    context, 4, str.notifUnpluggedTitle(s.level),
+                    eta?.let { str.timeLeft(str.duration(it)) } ?: str.statusOnBattery,
+                )
+            }
+        }
+        p.lastPlugged = plugNow
+
+        // Paliers de 10 %
+        val step = s.level / 10
+        if (p.stepAlertEnabled && p.lastStep >= 0 && step != p.lastStep) {
+            val txt = when {
+                eta == null -> BatteryInfo.statusLabel(s, str)
+                s.isCharging -> str.fullIn(str.duration(eta))
+                else -> str.timeLeft(str.duration(eta))
+            }
+            Notifier.notify(context, 5, str.notifStepTitle(s.level), "$txt · ${str.n1(s.temperatureC)} °C")
+        }
+        p.lastStep = step
+
         // Mode veille
         Standby.apply(context, p)
 
@@ -317,6 +355,15 @@ object Notifier {
         context.getSystemService(NotificationManager::class.java).createNotificationChannel(ch)
     }
 
+    /** Notification de test (pour vérifier l'arrivée sur la montre). Renvoie false si les notifications sont bloquées. */
+    fun sendTest(context: Context): Boolean {
+        if (!NotificationManagerCompat.from(context).areNotificationsEnabled()) return false
+        val s = I18n.strings(context)
+        val b = BatteryReader.read(context, Prefs(context))
+        notify(context, 9, s.watchTestTitle, s.watchTestText(b.level, BatteryInfo.statusLabel(b, s)))
+        return true
+    }
+
     @SuppressLint("MissingPermission")
     fun notify(context: Context, id: Int, title: String, text: String) {
         if (Build.VERSION.SDK_INT >= 33 &&
@@ -338,6 +385,8 @@ object Notifier {
             .setContentIntent(pi)
             .setAutoCancel(true)
             .setPriority(NotificationCompat.PRIORITY_HIGH)
+            .setCategory(NotificationCompat.CATEGORY_STATUS)
+            .setShowWhen(true)
             .build()
         NotificationManagerCompat.from(context).notify(id, n)
     }

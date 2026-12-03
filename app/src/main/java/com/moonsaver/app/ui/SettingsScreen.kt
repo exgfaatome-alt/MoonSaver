@@ -66,6 +66,9 @@ fun SettingsScreen(language: String, onLanguage: (String) -> Unit) {
         // --- Mode actif et widget
         LiveCard(prefs)
 
+        // --- Notifications téléphone et montre
+        WatchCard(prefs)
+
         // --- Informations affichées
         var hidden by remember { mutableStateOf(prefs.hiddenInfo) }
         GlassCard {
@@ -236,6 +239,7 @@ private fun LiveCard(prefs: Prefs) {
             colors = ButtonDefaults.buttonColors(containerColor = Moon, contentColor = Night),
             modifier = Modifier.fillMaxWidth(),
         ) { Text(s.addWidget) }
+        Text(s.widgetHelp, color = TextDim, style = MaterialTheme.typography.labelSmall)
 
         message?.let { Text(it, color = Mint, style = MaterialTheme.typography.bodySmall) }
 
@@ -244,6 +248,67 @@ private fun LiveCard(prefs: Prefs) {
                 openSettings(ctx, android.content.Intent(android.provider.Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS))
             }
         }
+    }
+}
+
+@Composable
+private fun WatchCard(prefs: Prefs) {
+    val ctx = LocalContext.current
+    val s = LocalStrings.current
+    var low by remember { mutableStateOf(prefs.lowAlertEnabled) }
+    var plug by remember { mutableStateOf(prefs.plugAlertEnabled) }
+    var step by remember { mutableStateOf(prefs.stepAlertEnabled) }
+    var charge by remember { mutableStateOf(prefs.chargeAlertEnabled) }
+    var temp by remember { mutableStateOf(prefs.tempAlertEnabled) }
+    var message by remember { mutableStateOf<String?>(null) }
+
+    GlassCard {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Icon(Icons.Rounded.Watch, null, tint = Sky, modifier = Modifier.size(26.dp))
+            Spacer(Modifier.width(10.dp))
+            Column(Modifier.weight(1f)) {
+                SectionTitle(s.watchTitle)
+                Text(s.watchDesc, color = TextDim, style = MaterialTheme.typography.bodySmall)
+            }
+        }
+        SwitchRow(s.chargeAlertTitle, s.chargeAlertDesc(prefs.chargeThreshold), charge) {
+            charge = it; prefs.chargeAlertEnabled = it
+        }
+        SwitchRow(s.tempAlertTitle, s.tempAlertDesc(prefs.tempThreshold), temp) {
+            temp = it; prefs.tempAlertEnabled = it
+        }
+        SwitchRow(s.lowAlertTitle, s.lowAlertDesc(prefs.lowThreshold), low) {
+            low = it; prefs.lowAlertEnabled = it
+        }
+        SwitchRow(s.plugAlertTitle, s.plugAlertDesc, plug) {
+            plug = it; prefs.plugAlertEnabled = it
+        }
+        SwitchRow(s.stepAlertTitle, s.stepAlertDesc, step) {
+            step = it; prefs.stepAlertEnabled = it
+        }
+
+        Text(s.watchHowToTitle, color = Moon, fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.labelLarge)
+        Text(s.watchHowTo, color = TextDim, style = MaterialTheme.typography.bodySmall)
+        Text(s.watchLiveNote, color = TextDim, style = MaterialTheme.typography.labelSmall)
+        if (prefs.standbyEnabled && prefs.standbyDnd) {
+            Text(s.watchDndWarning, color = Amber, style = MaterialTheme.typography.labelSmall)
+        }
+
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Button(
+                onClick = { message = if (Notifier.sendTest(ctx)) s.watchTestSent else s.watchBlocked },
+                colors = ButtonDefaults.buttonColors(containerColor = Sky, contentColor = Night),
+                modifier = Modifier.weight(1f),
+            ) { Text(s.watchTest, maxLines = 1) }
+            OutlinedButton(
+                onClick = {
+                    val launch = ctx.packageManager.getLaunchIntentForPackage("com.garmin.android.apps.connectmobile")
+                    if (launch != null) openSettings(ctx, launch) else message = s.garminMissing
+                },
+                modifier = Modifier.weight(1f),
+            ) { Text(s.openGarmin, color = Moon, maxLines = 1) }
+        }
+        message?.let { Text(it, color = Mint, style = MaterialTheme.typography.bodySmall) }
     }
 }
 

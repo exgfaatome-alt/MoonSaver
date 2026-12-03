@@ -59,6 +59,22 @@ class Prefs(context: Context) {
     var tempAlertSent: Boolean
         get() = bool("temp_alert_sent", false); set(v) = setBool("temp_alert_sent", v)
 
+    // --- Notifications supplémentaires (téléphone et montre)
+    var lowAlertEnabled: Boolean
+        get() = bool("low_alert", true); set(v) = setBool("low_alert", v)
+    var lowThreshold: Int
+        get() = int("low_threshold", 20); set(v) = setInt("low_threshold", v)
+    var lowAlertSent: Boolean
+        get() = bool("low_alert_sent", false); set(v) = setBool("low_alert_sent", v)
+    var plugAlertEnabled: Boolean
+        get() = bool("plug_alert", false); set(v) = setBool("plug_alert", v)
+    var stepAlertEnabled: Boolean
+        get() = bool("step_alert", false); set(v) = setBool("step_alert", v)
+    var lastPlugged: Int
+        get() = int("last_plugged", -1); set(v) = setInt("last_plugged", v)
+    var lastStep: Int
+        get() = int("last_step", -1); set(v) = setInt("last_step", v)
+
     // --- Statistiques de santé
     var lastLevel: Int
         get() = int("last_level", -1); set(v) = setInt("last_level", v)
