@@ -8,6 +8,7 @@ import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Build
+import android.os.PowerManager
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
@@ -20,7 +21,9 @@ import androidx.work.WorkManager
 import androidx.work.WorkerParameters
 import com.moonsaver.app.MainActivity
 import com.moonsaver.app.R
+import com.moonsaver.app.i18n.I18n
 import java.io.File
+import java.util.Calendar
 import java.util.concurrent.TimeUnit
 
 /* ------------------------------------------------------------------ */
@@ -34,11 +37,29 @@ data class Sample(
     val currentMa: Int,
     val plugged: Boolean,
     val voltageMv: Int,
+    val counterMah: Int,
 )
+
+/** Une période continue sur chargeur (charge) ou sur batterie (décharge). */
+data class Session(
+    val charging: Boolean,
+    val start: Long,
+    val end: Long,
+    val startLevel: Int,
+    val endLevel: Int,
+    val startMah: Int,
+    val endMah: Int,
+    val maxTemp: Float,
+) {
+    val durationMin: Int get() = ((end - start) / 60_000L).toInt()
+    val deltaLevel: Int get() = endLevel - startLevel
+    val deltaMah: Int? get() = if (startMah > 0 && endMah > 0) endMah - startMah else null
+    val ratePerHour: Float? get() = if (end - start >= 10 * 60_000L) deltaLevel / ((end - start) / 3_600_000f) else null
+}
 
 object BatteryHistory {
     private const val FILE = "history.csv"
-    private const val MAX_LINES = 3200   // ~33 jours à 15 min
+    private const val MAX_LINES = 3200
     private const val KEEP_LINES = 2900
 
     @Synchronized
@@ -46,9 +67,9 @@ object BatteryHistory {
         val f = File(context.filesDir, FILE)
         f.appendText(
             "${s.timestamp},${s.level},${s.temperatureC},${s.currentMa}," +
-                "${if (s.isPlugged) 1 else 0},${s.voltageMv}\n"
+                "${if (s.isPlugged) 1 else 0},${s.voltageMv},${s.chargeCounterMah}\n"
         )
-        if (f.length() > MAX_LINES * 36L) {
+        if (f.length() > MAX_LINES * 40L) {
             val lines = f.readLines()
             if (lines.size > MAX_LINES) {
                 f.writeText(lines.takeLast(KEEP_LINES).joinToString("\n", postfix = "\n"))
@@ -64,16 +85,55 @@ object BatteryHistory {
             val p = line.split(',')
             if (p.size < 6) return@mapNotNull null
             try {
-                Sample(p[0].toLong(), p[1].toInt(), p[2].toFloat(), p[3].toInt(), p[4] == "1", p[5].toInt())
+                Sample(
+                    t = p[0].toLong(),
+                    level = p[1].toInt(),
+                    tempC = p[2].toFloat(),
+                    currentMa = p[3].toInt(),
+                    plugged = p[4] == "1",
+                    voltageMv = p[5].toInt(),
+                    counterMah = if (p.size >= 7) p[6].toInt() else -1,
+                )
             } catch (e: NumberFormatException) {
                 null
             }
         }.filter { it.t >= since }
     }
+
+    /** Découpe l'historique en sessions de charge et de décharge (de la plus ancienne à la plus récente). */
+    fun sessions(samples: List<Sample>): List<Session> {
+        if (samples.isEmpty()) return emptyList()
+        val out = mutableListOf<Session>()
+        var first = samples[0]
+        var last = samples[0]
+        var maxT = first.tempC
+        fun close(endSample: Sample) {
+            out.add(
+                Session(
+                    first.plugged, first.t, endSample.t, first.level, endSample.level,
+                    first.counterMah, endSample.counterMah, maxT
+                )
+            )
+        }
+        for (k in 1 until samples.size) {
+            val s = samples[k]
+            if (s.plugged != first.plugged) {
+                // la session se termine au premier relevé de la suivante
+                close(s)
+                first = s
+                maxT = s.tempC
+            } else {
+                if (s.tempC > maxT) maxT = s.tempC
+            }
+            last = s
+        }
+        close(last)
+        return out
+    }
 }
 
 /* ------------------------------------------------------------------ */
-/*  Surveillance : relevé, santé, alertes                              */
+/*  Surveillance : relevé, santé, alertes, mode veille                 */
 /* ------------------------------------------------------------------ */
 
 object Monitor {
@@ -86,6 +146,7 @@ object Monitor {
     ) {
         val p = Prefs(context)
         val s = BatteryReader.read(context, p, screenOn)
+        val str = I18n.strings(context)
         if (record) BatteryHistory.append(context, s)
 
         // Décharge cumulée -> nombre de cycles estimés
@@ -109,10 +170,7 @@ object Monitor {
         // Alerte de fin de charge
         if (s.isPlugged) {
             if (p.chargeAlertEnabled && s.level >= p.chargeThreshold && !p.chargeAlertSent) {
-                Notifier.notify(
-                    context, 1, "Batterie à ${s.level} %",
-                    "Débranchez le chargeur pour préserver la santé de votre batterie."
-                )
+                Notifier.notify(context, 1, str.notifChargeTitle(s.level), str.notifChargeText)
                 p.chargeAlertSent = true
             }
         } else {
@@ -122,15 +180,15 @@ object Monitor {
         // Alerte de température
         if (p.tempAlertEnabled) {
             if (s.temperatureC >= p.tempThreshold && !p.tempAlertSent) {
-                Notifier.notify(
-                    context, 2, "Batterie chaude : ${s.temperatureC} °C",
-                    "Retirez la coque, évitez le soleil et les jeux lourds pendant la charge."
-                )
+                Notifier.notify(context, 2, str.notifHotTitle(str.n1(s.temperatureC)), str.notifHotText)
                 p.tempAlertSent = true
             } else if (s.temperatureC < p.tempThreshold - 4) {
                 p.tempAlertSent = false
             }
         }
+
+        // Mode veille
+        Standby.apply(context, p)
 
         // Pendant la charge (le téléphone n'est jamais en veille profonde),
         // on vérifie plus souvent pour déclencher l'alerte au bon pourcentage.
@@ -153,7 +211,67 @@ object Monitor {
     }
 }
 
-/** Relevé toutes les 15 min : regroupé par Android avec les autres tâches, quasi gratuit. */
+/* ------------------------------------------------------------------ */
+/*  Mode veille                                                        */
+/* ------------------------------------------------------------------ */
+
+object Standby {
+
+    fun isActiveNow(p: Prefs): Boolean {
+        if (!p.standbyEnabled) return false
+        if (!p.standbyScheduled) return true
+        val h = Calendar.getInstance().get(Calendar.HOUR_OF_DAY)
+        val start = p.standbyStart
+        val end = p.standbyEnd
+        return when {
+            start == end -> true
+            start < end -> h in start until end
+            else -> h >= start || h < end
+        }
+    }
+
+    fun dndGranted(context: Context): Boolean =
+        context.getSystemService(NotificationManager::class.java).isNotificationPolicyAccessGranted
+
+    /** Appliqué à chaque relevé et à chaque changement de réglage. */
+    fun apply(context: Context, p: Prefs = Prefs(context)) {
+        val active = isActiveNow(p)
+
+        // 1) Fermer les applis en arrière-plan si l'écran est éteint
+        if (active && p.standbyClean) {
+            val pm = context.getSystemService(PowerManager::class.java)
+            if (!pm.isInteractive) {
+                try { Cleaner.killBackground(context) } catch (e: Exception) { }
+            }
+        }
+
+        // 2) Ne pas déranger (alarmes uniquement)
+        val nm = context.getSystemService(NotificationManager::class.java)
+        if (!nm.isNotificationPolicyAccessGranted) return
+        try {
+            if (active && p.standbyDnd) {
+                if (!p.standbyDndApplied) {
+                    p.standbyDndPrevious = nm.currentInterruptionFilter
+                    nm.setInterruptionFilter(NotificationManager.INTERRUPTION_FILTER_ALARMS)
+                    p.standbyDndApplied = true
+                }
+            } else if (p.standbyDndApplied) {
+                val prev = p.standbyDndPrevious
+                nm.setInterruptionFilter(
+                    if (prev == NotificationManager.INTERRUPTION_FILTER_UNKNOWN) NotificationManager.INTERRUPTION_FILTER_ALL
+                    else prev
+                )
+                p.standbyDndApplied = false
+            }
+        } catch (e: SecurityException) { }
+    }
+}
+
+/* ------------------------------------------------------------------ */
+/*  Tâches en arrière-plan                                             */
+/* ------------------------------------------------------------------ */
+
+/** Relevé périodique : regroupé par Android avec les autres tâches, quasi gratuit. */
 class BatteryWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx, params) {
     override suspend fun doWork(): Result {
         Monitor.run(applicationContext)
@@ -161,10 +279,13 @@ class BatteryWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ct
     }
 
     companion object {
-        fun schedule(context: Context) {
-            val req = PeriodicWorkRequestBuilder<BatteryWorker>(15, TimeUnit.MINUTES).build()
+        fun schedule(context: Context, replace: Boolean = false) {
+            val minutes = Prefs(context).sampleInterval.toLong().coerceIn(15L, 120L)
+            val req = PeriodicWorkRequestBuilder<BatteryWorker>(minutes, TimeUnit.MINUTES).build()
             WorkManager.getInstance(context).enqueueUniquePeriodicWork(
-                "moonsaver_sampler", ExistingPeriodicWorkPolicy.KEEP, req
+                "moonsaver_sampler",
+                if (replace) ExistingPeriodicWorkPolicy.UPDATE else ExistingPeriodicWorkPolicy.KEEP,
+                req
             )
         }
     }
@@ -186,9 +307,9 @@ object Notifier {
     const val CHANNEL_ALERTS = "alerts"
 
     fun createChannels(context: Context) {
-        val ch = NotificationChannel(
-            CHANNEL_ALERTS, "Alertes batterie", NotificationManager.IMPORTANCE_HIGH
-        ).apply { description = "Fin de charge et surchauffe" }
+        val s = I18n.strings(context)
+        val ch = NotificationChannel(CHANNEL_ALERTS, s.notifChannel, NotificationManager.IMPORTANCE_HIGH)
+            .apply { description = s.notifChannelDesc }
         context.getSystemService(NotificationManager::class.java).createNotificationChannel(ch)
     }
 

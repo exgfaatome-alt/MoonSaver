@@ -8,12 +8,18 @@ android {
     namespace = "com.moonsaver.app"
     compileSdk = 34
 
+    // Valeurs injectées par GitHub Actions (voir .github/workflows/build.yml)
+    val msRepo = (project.findProperty("msRepo") as String?) ?: ""
+    val msVersionName = (project.findProperty("msVersionName") as String?) ?: "1.1.0"
+    val msVersionCode = (project.findProperty("msVersionCode") as String?)?.toIntOrNull() ?: 2
+
     defaultConfig {
         applicationId = "com.moonsaver.app"
         minSdk = 26          // fonctionne sur Android 8 à 14, optimisé pour Android 10
         targetSdk = 34
-        versionCode = 1
-        versionName = "1.0.0"
+        versionCode = msVersionCode
+        versionName = msVersionName
+        buildConfigField("String", "GITHUB_REPO", "\"$msRepo\"")
     }
 
     // Clé fixe : les APK construits par GitHub s'installent par-dessus les précédents.
@@ -47,6 +53,7 @@ android {
     }
     buildFeatures {
         compose = true
+        buildConfig = true
     }
     lint {
         abortOnError = false

@@ -2,6 +2,14 @@ package com.moonsaver.app.data
 
 import android.content.Context
 import android.content.SharedPreferences
+import com.moonsaver.app.BuildConfig
+
+/** Informations affichables, chacune activable/désactivable dans les Réglages. */
+enum class InfoKey(val history: Boolean = false) {
+    TIME_LEFT, ANDROID_ESTIMATE, TEMPERATURE, VOLTAGE, CURRENT, CURRENT_AVG, POWER, RATE,
+    REMAINING, ENERGY, SOURCE, CHARGER, HEALTH_ANDROID, TECHNOLOGY, SESSION, HEALTH_CARD, PROTECTION,
+    CHART_LEVEL(true), CHART_TEMP(true), CHART_CURRENT(true), CHART_VOLTAGE(true), STATS(true), SESSIONS(true),
+}
 
 /** Réglages et état persistant de MoonSaver (SharedPreferences, très léger). */
 class Prefs(context: Context) {
@@ -14,6 +22,23 @@ class Prefs(context: Context) {
     private fun setInt(key: String, v: Int) = sp.edit().putInt(key, v).apply()
     private fun float(key: String, def: Float) = sp.getFloat(key, def)
     private fun setFloat(key: String, v: Float) = sp.edit().putFloat(key, v).apply()
+    private fun str(key: String, def: String) = sp.getString(key, def) ?: def
+    private fun setStr(key: String, v: String) = sp.edit().putString(key, v).apply()
+
+    // --- Langue : "system", "fr", "en", "zh"
+    var language: String
+        get() = str("language", "system"); set(v) = setStr("language", v)
+
+    // --- Informations affichées
+    var hiddenInfo: Set<String>
+        get() = HashSet(sp.getStringSet("hidden_info", emptySet()) ?: emptySet())
+        set(v) = sp.edit().putStringSet("hidden_info", HashSet(v)).apply()
+
+    fun isShown(k: InfoKey): Boolean = k.name !in hiddenInfo
+
+    // --- Fréquence des relevés (minutes)
+    var sampleInterval: Int
+        get() = int("sample_interval", 15); set(v) = setInt("sample_interval", v)
 
     // --- Protection de la batterie
     var chargeAlertEnabled: Boolean
@@ -52,4 +77,26 @@ class Prefs(context: Context) {
         get() = int("eco_saved_brightness", 128); set(v) = setInt("eco_saved_brightness", v)
     var ecoSavedTimeout: Int
         get() = int("eco_saved_timeout", 60_000); set(v) = setInt("eco_saved_timeout", v)
+
+    // --- Mode veille
+    var standbyEnabled: Boolean
+        get() = bool("standby_enabled", false); set(v) = setBool("standby_enabled", v)
+    var standbyScheduled: Boolean
+        get() = bool("standby_scheduled", true); set(v) = setBool("standby_scheduled", v)
+    var standbyStart: Int
+        get() = int("standby_start", 23); set(v) = setInt("standby_start", v)
+    var standbyEnd: Int
+        get() = int("standby_end", 7); set(v) = setInt("standby_end", v)
+    var standbyClean: Boolean
+        get() = bool("standby_clean", true); set(v) = setBool("standby_clean", v)
+    var standbyDnd: Boolean
+        get() = bool("standby_dnd", false); set(v) = setBool("standby_dnd", v)
+    var standbyDndApplied: Boolean
+        get() = bool("standby_dnd_applied", false); set(v) = setBool("standby_dnd_applied", v)
+    var standbyDndPrevious: Int
+        get() = int("standby_dnd_prev", 1); set(v) = setInt("standby_dnd_prev", v)
+
+    // --- Mise à jour
+    var updateRepo: String
+        get() = str("update_repo", BuildConfig.GITHUB_REPO); set(v) = setStr("update_repo", v)
 }

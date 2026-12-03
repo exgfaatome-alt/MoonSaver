@@ -47,6 +47,7 @@ import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 import kotlin.math.cos
+import kotlin.math.roundToInt
 import kotlin.math.sin
 
 @Composable
@@ -313,6 +314,7 @@ fun LineChart(
     unit: String,
     modifier: Modifier = Modifier,
     chargingSpans: List<Pair<Long, Long>> = emptyList(),
+    decimals: Int = 0,
 ) {
     val tm = rememberTextMeasurer()
     val labelStyle = TextStyle(color = TextDim, fontSize = 10.sp)
@@ -340,7 +342,8 @@ fun LineChart(
             val yy = y(v)
             drawLine(Color.White.copy(alpha = 0.06f), Offset(left, yy), Offset(size.width, yy), 1f)
             drawText(
-                tm, "${v.toInt()}$unit",
+                tm,
+                (if (decimals == 0) v.roundToInt().toString() else String.format(Locale.US, "%.${decimals}f", v)) + unit,
                 topLeft = Offset(0f, (yy - 7.dp.toPx()).coerceIn(0f, h)),
                 style = labelStyle,
             )

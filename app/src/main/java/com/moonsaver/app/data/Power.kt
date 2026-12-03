@@ -181,10 +181,9 @@ object EcoMode {
 /* ------------------------------------------------------------------ */
 
 object Cleaner {
-    fun clean(context: Context): String {
+    /** Ferme les processus en arrière-plan des applis utilisateur ; renvoie le nombre d'applis traitées. */
+    fun killBackground(context: Context): Int {
         val am = context.getSystemService(ActivityManager::class.java)
-        fun avail(): Long = ActivityManager.MemoryInfo().also { am.getMemoryInfo(it) }.availMem
-        val before = avail()
         var n = 0
         context.packageManager.getInstalledApplications(0).forEach { ai ->
             if (ai.packageName != context.packageName && (ai.flags and ApplicationInfo.FLAG_SYSTEM) == 0) {
@@ -192,8 +191,17 @@ object Cleaner {
                 n++
             }
         }
+        return n
+    }
+
+    /** Nettoyage manuel : renvoie (applis traitées, Mo récupérés). */
+    fun clean(context: Context): Pair<Int, Long> {
+        val am = context.getSystemService(ActivityManager::class.java)
+        fun avail(): Long = ActivityManager.MemoryInfo().also { am.getMemoryInfo(it) }.availMem
+        val before = avail()
+        val n = killBackground(context)
         Thread.sleep(800)
         val freedMb = ((avail() - before).coerceAtLeast(0L)) / (1024 * 1024)
-        return "$n applications vérifiées · $freedMb Mo de mémoire récupérés"
+        return n to freedMb
     }
 }
