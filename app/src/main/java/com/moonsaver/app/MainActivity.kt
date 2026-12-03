@@ -43,6 +43,8 @@ import com.moonsaver.app.data.batteryFlow
 import com.moonsaver.app.i18n.I18n
 import com.moonsaver.app.i18n.LocalStrings
 import com.moonsaver.app.i18n.S
+import com.moonsaver.app.live.LiveDisplay
+import com.moonsaver.app.live.LiveService
 import com.moonsaver.app.ui.*
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -66,6 +68,8 @@ class MainActivity : ComponentActivity() {
         lifecycleScope.launch(Dispatchers.IO) {
             Monitor.run(applicationContext, screenOn = true)
         }
+        // Mode actif : relance le service s'il a été arrêté par le système
+        if (Prefs(this).liveMode) LiveService.start(this)
         setContent { MoonSaverTheme { MoonSaverRoot() } }
     }
 }
@@ -146,7 +150,9 @@ fun MoonSaverRoot() {
                     SettingsScreen(language) { code ->
                         language = code
                         prefs.language = code
-                        Notifier.createChannels(ctx)   // renomme le canal de notification
+                        Notifier.createChannels(ctx)   // renomme les canaux de notification
+                        LiveDisplay.createChannel(ctx)
+                        LiveService.reload(ctx)        // widget et notification dans la nouvelle langue
                     }
                 } else when (tab) {
                     MoonTab.Home -> DashboardScreen(snap)

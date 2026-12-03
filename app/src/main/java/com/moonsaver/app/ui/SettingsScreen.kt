@@ -18,6 +18,8 @@ import androidx.compose.ui.unit.dp
 import com.moonsaver.app.data.*
 import com.moonsaver.app.i18n.I18n
 import com.moonsaver.app.i18n.LocalStrings
+import com.moonsaver.app.live.BatteryWidget
+import com.moonsaver.app.live.LiveService
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -60,6 +62,9 @@ fun SettingsScreen(language: String, onLanguage: (String) -> Unit) {
                 }
             }
         }
+
+        // --- Mode actif et widget
+        LiveCard(prefs)
 
         // --- Informations affichées
         var hidden by remember { mutableStateOf(prefs.hiddenInfo) }
@@ -133,6 +138,112 @@ fun SettingsScreen(language: String, onLanguage: (String) -> Unit) {
             color = TextDim,
             style = MaterialTheme.typography.labelSmall,
         )
+    }
+}
+
+@Composable
+private fun LiveCard(prefs: Prefs) {
+    val ctx = LocalContext.current
+    val s = LocalStrings.current
+    var live by remember { mutableStateOf(prefs.liveMode) }
+    var refresh by remember { mutableIntStateOf(prefs.liveRefresh) }
+    var statusIcon by remember { mutableStateOf(prefs.liveStatusIcon) }
+    var items by remember { mutableStateOf(prefs.liveItems) }
+    var message by remember { mutableStateOf<String?>(null) }
+
+    GlassCard {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Icon(Icons.Rounded.Widgets, null, tint = Mint, modifier = Modifier.size(26.dp))
+            Spacer(Modifier.width(10.dp))
+            Column(Modifier.weight(1f)) {
+                SectionTitle(s.liveTitle)
+                Text(s.liveDesc, color = TextDim, style = MaterialTheme.typography.bodySmall)
+            }
+        }
+        SwitchRow(s.liveEnable, s.liveEnableDesc, live) {
+            live = it
+            prefs.liveMode = it
+            if (it) LiveService.start(ctx) else LiveService.stop(ctx)
+        }
+
+        Text(s.liveRefreshTitle, color = Moon, fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.labelLarge)
+        SegmentedSelector(
+            listOf(s.refreshEco, s.refreshBalanced, s.refreshRealtime), refresh,
+            {
+                refresh = it
+                prefs.liveRefresh = it
+                LiveService.reload(ctx)
+            },
+            Modifier.fillMaxWidth(),
+        )
+        Text(s.refreshDesc(refresh), color = TextDim, style = MaterialTheme.typography.bodySmall)
+
+        SwitchRow(s.liveStatusIcon, s.liveStatusIconDesc, statusIcon) {
+            statusIcon = it
+            prefs.liveStatusIcon = it
+            LiveService.reload(ctx)
+        }
+
+        Text(s.liveItemsTitle, color = Moon, fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.labelLarge)
+        LiveItem.entries.forEach { k ->
+            Row(
+                Modifier
+                    .fillMaxWidth()
+                    .clickable {
+                        val next = if (k.name in items) items - k.name else items + k.name
+                        items = next; prefs.liveItems = next; LiveService.reload(ctx)
+                    },
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Column(Modifier.weight(1f)) {
+                    Text(s.liveItemLabel(k), color = TextMain, style = MaterialTheme.typography.bodyMedium)
+                    Text(
+                        if (k.needsCurrent) "⚡ " + s.tagCurrent else "🍃 " + s.tagLight,
+                        color = if (k.needsCurrent) Amber else Mint,
+                        style = MaterialTheme.typography.labelSmall,
+                    )
+                }
+                Switch(
+                    checked = k.name in items,
+                    onCheckedChange = { on ->
+                        val next = if (on) items + k.name else items - k.name
+                        items = next; prefs.liveItems = next; LiveService.reload(ctx)
+                    },
+                    colors = SwitchDefaults.colors(
+                        checkedThumbColor = Night, checkedTrackColor = Mint,
+                        uncheckedThumbColor = TextDim, uncheckedTrackColor = CardBottom,
+                    ),
+                )
+            }
+        }
+        Text(s.liveCostNote, color = TextDim, style = MaterialTheme.typography.bodySmall)
+
+        OutlinedButton(
+            onClick = {
+                val eco = setOf(LiveItem.STATUS.name, LiveItem.TIME.name, LiveItem.TEMP.name)
+                refresh = 0; prefs.liveRefresh = 0
+                items = eco; prefs.liveItems = eco
+                LiveService.reload(ctx)
+                message = s.livePresetDone
+            },
+            modifier = Modifier.fillMaxWidth(),
+        ) { Text(s.livePresetEco, color = Mint) }
+
+        Button(
+            onClick = {
+                if (!BatteryWidget.requestPin(ctx)) message = s.widgetUnsupported
+            },
+            colors = ButtonDefaults.buttonColors(containerColor = Moon, contentColor = Night),
+            modifier = Modifier.fillMaxWidth(),
+        ) { Text(s.addWidget) }
+
+        message?.let { Text(it, color = Mint, style = MaterialTheme.typography.bodySmall) }
+
+        if (live) {
+            ActionRow(Icons.Rounded.BatteryAlert, s.liveBatteryOpt, s.liveBatteryOptDesc, Amber) {
+                openSettings(ctx, android.content.Intent(android.provider.Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS))
+            }
+        }
     }
 }
 

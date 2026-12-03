@@ -11,6 +11,11 @@ enum class InfoKey(val history: Boolean = false) {
     CHART_LEVEL(true), CHART_TEMP(true), CHART_CURRENT(true), CHART_VOLTAGE(true), STATS(true), SESSIONS(true),
 }
 
+/** Éléments du widget et de la notification du Mode actif. needsCurrent = lecture du courant. */
+enum class LiveItem(val needsCurrent: Boolean) {
+    STATUS(false), TIME(true), TEMP(false), CURRENT(true), POWER(true), RATE(true), VOLTAGE(false),
+}
+
 /** Réglages et état persistant de MoonSaver (SharedPreferences, très léger). */
 class Prefs(context: Context) {
     private val sp: SharedPreferences =
@@ -95,6 +100,21 @@ class Prefs(context: Context) {
         get() = bool("standby_dnd_applied", false); set(v) = setBool("standby_dnd_applied", v)
     var standbyDndPrevious: Int
         get() = int("standby_dnd_prev", 1); set(v) = setInt("standby_dnd_prev", v)
+
+    // --- Mode actif (service + widget)
+    var liveMode: Boolean
+        get() = bool("live_mode", false); set(v) = setBool("live_mode", v)
+    /** 0 = économe (événements batterie), 1 = équilibré (30 s), 2 = temps réel (5 s). Écran allumé seulement. */
+    var liveRefresh: Int
+        get() = int("live_refresh", 0); set(v) = setInt("live_refresh", v)
+    var liveStatusIcon: Boolean
+        get() = bool("live_status_icon", true); set(v) = setBool("live_status_icon", v)
+    var liveItems: Set<String>
+        get() = HashSet(
+            sp.getStringSet("live_items", setOf(LiveItem.STATUS.name, LiveItem.TIME.name, LiveItem.TEMP.name))
+                ?: emptySet()
+        )
+        set(v) = sp.edit().putStringSet("live_items", HashSet(v)).apply()
 
     // --- Mise à jour
     var updateRepo: String

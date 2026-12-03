@@ -22,6 +22,7 @@ import androidx.work.WorkerParameters
 import com.moonsaver.app.MainActivity
 import com.moonsaver.app.R
 import com.moonsaver.app.i18n.I18n
+import com.moonsaver.app.live.BatteryWidget
 import java.io.File
 import java.util.Calendar
 import java.util.concurrent.TimeUnit
@@ -189,6 +190,9 @@ object Monitor {
 
         // Mode veille
         Standby.apply(context, p)
+
+        // Widget d'écran d'accueil (mis à jour à chaque relevé, même sans Mode actif)
+        try { BatteryWidget.updateAll(context, s) } catch (e: Exception) { }
 
         // Pendant la charge (le téléphone n'est jamais en veille profonde),
         // on vérifie plus souvent pour déclencher l'alerte au bon pourcentage.

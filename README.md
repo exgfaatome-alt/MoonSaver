@@ -11,12 +11,22 @@ Langues : **Français, English, 繁體中文** (choix dans Réglages, ou langue 
 | **Historique** | Courbes du niveau, de la température, du courant et de la tension (24 h / 7 j / 30 j), statistiques (décharge et charge moyennes, recharges, temps sur chargeur, températures max et moyenne) et **journal des sessions** de charge/décharge. |
 | **Applis** | Classement des applications selon leur impact estimé (temps d'écran + données réseau). |
 | **Optimiser** | **Mode veille**, Mode Éco, alertes de fin de charge et de surchauffe, réglages rapides, arrêt des processus en arrière-plan, conseils. |
-| **Réglages** (⚙ en haut à droite) | Langue, **activation/désactivation de chaque information**, fréquence des relevés (15/30/60 min), capacité d'origine, **mise à jour depuis GitHub**. |
+| **Réglages** (⚙ en haut à droite) | Langue, **Mode actif et widget**, **activation/désactivation de chaque information**, fréquence des relevés (15/30/60 min), capacité d'origine, **mise à jour depuis GitHub**. |
 
 ### Mode veille
 À activer dans **Optimiser**, toute la journée ou sur une plage horaire (23 h → 7 h par défaut) :
 - ferme les applications en arrière-plan quand l'écran est éteint ;
 - option **Ne pas déranger** (alarmes uniquement) pour que les notifications ne rallument plus l'écran ; le réglage précédent est restauré à la fin de la plage.
+
+### Mode actif et widget
+À activer dans **Réglages → Mode actif et widget**. MoonSaver reste actif même après fermeture :
+- **widget d'écran d'accueil** (jauge + état + éléments choisis), ajoutable en un geste ;
+- **notification discrète** (sans son ni vibration) et **pourcentage dans la barre d'état** ;
+- éléments affichés au choix, marqués 🍃 *léger* ou ⚡ *mesure du courant* ;
+- 3 fréquences : **Économe** (seulement aux changements de batterie, recommandé), **Équilibré** (30 s), **Temps réel** (5 s) — toujours en pause écran éteint ;
+- bouton **« Réglage le plus économe »** ; relance automatique après redémarrage ou mise à jour.
+
+Même sans Mode actif, le widget se met à jour à chaque relevé (15 min).
 
 ### Faible consommation en veille
 Aucun service permanent. Un relevé toutes les 15 min (ou 30/60), regroupé par Android avec les autres tâches. Vérifications plus fréquentes uniquement chargeur branché. Les mesures en direct s'arrêtent dès que l'appli n'est plus à l'écran.

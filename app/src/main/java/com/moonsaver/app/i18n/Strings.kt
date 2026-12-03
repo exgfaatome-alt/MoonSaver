@@ -3,6 +3,7 @@ package com.moonsaver.app.i18n
 import android.content.Context
 import androidx.compose.runtime.staticCompositionLocalOf
 import com.moonsaver.app.data.InfoKey
+import com.moonsaver.app.data.LiveItem
 import com.moonsaver.app.data.Prefs
 import java.util.Locale
 
@@ -209,6 +210,33 @@ interface S {
     val noRelease: String
     val repoMissing: String
     val releaseNotes: String
+
+    // Mode actif et widget
+    val liveTitle: String
+    val liveDesc: String
+    val liveEnable: String
+    val liveEnableDesc: String
+    val liveRefreshTitle: String
+    val refreshEco: String
+    val refreshBalanced: String
+    val refreshRealtime: String
+    fun refreshDesc(mode: Int): String
+    val liveStatusIcon: String
+    val liveStatusIconDesc: String
+    val liveItemsTitle: String
+    fun liveItemLabel(k: LiveItem): String
+    val tagLight: String
+    val tagCurrent: String
+    val liveCostNote: String
+    val livePresetEco: String
+    val livePresetDone: String
+    val addWidget: String
+    val widgetUnsupported: String
+    val liveBatteryOpt: String
+    val liveBatteryOptDesc: String
+    val liveChannel: String
+    val liveChannelDesc: String
+    val liveOnLine: String
 
     // Notifications
     val notifChannel: String
@@ -481,6 +509,46 @@ object Fr : S {
     override val repoMissing = "Indiquez le dépôt GitHub."
     override val releaseNotes = "Nouveautés"
 
+    override val liveTitle = "Mode actif et widget"
+    override val liveDesc =
+        "MoonSaver reste actif après fermeture et affiche la charge/décharge dans un widget d'écran d'accueil, une notification discrète et la barre d'état."
+    override val liveEnable = "Activer le Mode actif"
+    override val liveEnableDesc = "Service très léger : il ne se réveille qu'aux changements de batterie et se met en pause écran éteint"
+    override val liveRefreshTitle = "Mise à jour (écran allumé)"
+    override val refreshEco = "Économe"
+    override val refreshBalanced = "Équilibré"
+    override val refreshRealtime = "Temps réel"
+    override fun refreshDesc(mode: Int) = when (mode) {
+        2 -> "Toutes les 5 s : courant et puissance très précis, consommation la plus élevée."
+        1 -> "Toutes les 30 s environ, plus à chaque changement de batterie."
+        else -> "Uniquement quand la batterie change (pourcentage, branchement) : consommation quasi nulle. Recommandé."
+    }
+    override val liveStatusIcon = "Pourcentage dans la barre d'état"
+    override val liveStatusIconDesc = "Remplace l'icône de lune par le niveau de charge"
+    override val liveItemsTitle = "Éléments affichés (widget et notification)"
+    override fun liveItemLabel(k: LiveItem) = when (k) {
+        LiveItem.STATUS -> "État (en charge, sur batterie, source)"
+        LiveItem.TIME -> "Temps restant / avant charge complète"
+        LiveItem.TEMP -> "Température"
+        LiveItem.CURRENT -> "Courant (mA)"
+        LiveItem.POWER -> "Puissance (W)"
+        LiveItem.RATE -> "Vitesse (%/h)"
+        LiveItem.VOLTAGE -> "Tension (V)"
+    }
+    override val tagLight = "léger"
+    override val tagCurrent = "mesure du courant"
+    override val liveCostNote =
+        "Les éléments « mesure du courant » ne sont précis qu'en mode Équilibré ou Temps réel. En mode Économe, ils ne sont recalculés qu'aux changements de batterie et ne coûtent presque rien."
+    override val livePresetEco = "Appliquer le réglage le plus économe"
+    override val livePresetDone = "Réglage économe appliqué : mise à jour Économe, état + temps restant + température."
+    override val addWidget = "Ajouter le widget à l'écran d'accueil"
+    override val widgetUnsupported = "Votre lanceur ne permet pas l'ajout direct : appui long sur l'écran d'accueil → Widgets → MoonSaver."
+    override val liveBatteryOpt = "Empêcher le système d'arrêter MoonSaver"
+    override val liveBatteryOptDesc = "Utile sur Xiaomi, Huawei, Samsung… : choisissez « Ne pas optimiser » pour MoonSaver"
+    override val liveChannel = "Mode actif"
+    override val liveChannelDesc = "Niveau de charge permanent, sans son ni vibration"
+    override val liveOnLine = "Mode actif : widget et notification en direct"
+
     override val notifChannel = "Alertes batterie"
     override val notifChannelDesc = "Fin de charge et surchauffe"
     override fun notifChargeTitle(level: Int) = "Batterie à $level %"
@@ -712,6 +780,46 @@ object En : S {
     override val repoMissing = "Enter the GitHub repository."
     override val releaseNotes = "What's new"
 
+    override val liveTitle = "Active mode and widget"
+    override val liveDesc =
+        "MoonSaver stays active after being closed and shows charge/discharge in a home screen widget, a discreet notification and the status bar."
+    override val liveEnable = "Turn on active mode"
+    override val liveEnableDesc = "Very light service: it only wakes on battery changes and pauses while the screen is off"
+    override val liveRefreshTitle = "Updates (screen on)"
+    override val refreshEco = "Saver"
+    override val refreshBalanced = "Balanced"
+    override val refreshRealtime = "Real time"
+    override fun refreshDesc(mode: Int) = when (mode) {
+        2 -> "Every 5 s: very accurate current and power, highest power use."
+        1 -> "About every 30 s, plus on each battery change."
+        else -> "Only when the battery changes (percentage, plugging in): almost zero power use. Recommended."
+    }
+    override val liveStatusIcon = "Percentage in status bar"
+    override val liveStatusIconDesc = "Replaces the moon icon with the charge level"
+    override val liveItemsTitle = "Displayed items (widget and notification)"
+    override fun liveItemLabel(k: LiveItem) = when (k) {
+        LiveItem.STATUS -> "Status (charging, on battery, source)"
+        LiveItem.TIME -> "Time remaining / time to full"
+        LiveItem.TEMP -> "Temperature"
+        LiveItem.CURRENT -> "Current (mA)"
+        LiveItem.POWER -> "Power (W)"
+        LiveItem.RATE -> "Rate (%/h)"
+        LiveItem.VOLTAGE -> "Voltage (V)"
+    }
+    override val tagLight = "light"
+    override val tagCurrent = "current reading"
+    override val liveCostNote =
+        "\"Current reading\" items are only accurate in Balanced or Real time mode. In Saver mode they are recalculated only on battery changes and cost almost nothing."
+    override val livePresetEco = "Apply the most power-saving setup"
+    override val livePresetDone = "Saver setup applied: Saver updates, status + time remaining + temperature."
+    override val addWidget = "Add the widget to the home screen"
+    override val widgetUnsupported = "Your launcher can't add it directly: long-press the home screen → Widgets → MoonSaver."
+    override val liveBatteryOpt = "Stop the system from killing MoonSaver"
+    override val liveBatteryOptDesc = "Useful on Xiaomi, Huawei, Samsung…: choose \"Don't optimize\" for MoonSaver"
+    override val liveChannel = "Active mode"
+    override val liveChannelDesc = "Permanent charge level, no sound or vibration"
+    override val liveOnLine = "Active mode: live widget and notification"
+
     override val notifChannel = "Battery alerts"
     override val notifChannelDesc = "Charge limit and overheating"
     override fun notifChargeTitle(level: Int) = "Battery at $level%"
@@ -938,6 +1046,44 @@ object ZhTw : S {
     override val noRelease = "此儲存庫尚未發布 Release。"
     override val repoMissing = "請輸入 GitHub 儲存庫。"
     override val releaseNotes = "更新內容"
+
+    override val liveTitle = "常駐模式與小工具"
+    override val liveDesc = "關閉後 MoonSaver 仍保持運作，並在主畫面小工具、低調通知與狀態列中顯示充放電資訊。"
+    override val liveEnable = "開啟常駐模式"
+    override val liveEnableDesc = "極輕量服務：只在電池狀態變化時喚醒，螢幕關閉時暫停"
+    override val liveRefreshTitle = "更新頻率（螢幕開啟時）"
+    override val refreshEco = "省電"
+    override val refreshBalanced = "平衡"
+    override val refreshRealtime = "即時"
+    override fun refreshDesc(mode: Int) = when (mode) {
+        2 -> "每 5 秒：電流與功率非常精確，耗電最高。"
+        1 -> "約每 30 秒，另加每次電池變化時。"
+        else -> "只在電池變化時更新（百分比、接上電源）：幾乎不耗電。建議使用。"
+    }
+    override val liveStatusIcon = "在狀態列顯示百分比"
+    override val liveStatusIconDesc = "以電量數字取代月亮圖示"
+    override val liveItemsTitle = "顯示項目（小工具與通知）"
+    override fun liveItemLabel(k: LiveItem) = when (k) {
+        LiveItem.STATUS -> "狀態（充電中、使用電池、電源）"
+        LiveItem.TIME -> "剩餘時間／充滿時間"
+        LiveItem.TEMP -> "溫度"
+        LiveItem.CURRENT -> "電流 (mA)"
+        LiveItem.POWER -> "功率 (W)"
+        LiveItem.RATE -> "速度 (%/h)"
+        LiveItem.VOLTAGE -> "電壓 (V)"
+    }
+    override val tagLight = "輕量"
+    override val tagCurrent = "需讀取電流"
+    override val liveCostNote = "「需讀取電流」的項目只有在平衡或即時模式下才精確。在省電模式下，只會在電池變化時重新計算，幾乎不耗電。"
+    override val livePresetEco = "套用最省電的設定"
+    override val livePresetDone = "已套用省電設定：省電更新，顯示狀態、剩餘時間與溫度。"
+    override val addWidget = "將小工具加到主畫面"
+    override val widgetUnsupported = "您的桌面不支援直接加入：請長按主畫面 → 小工具 → MoonSaver。"
+    override val liveBatteryOpt = "避免系統關閉 MoonSaver"
+    override val liveBatteryOptDesc = "適用於小米、華為、三星等：將 MoonSaver 設為「不要最佳化」"
+    override val liveChannel = "常駐模式"
+    override val liveChannelDesc = "持續顯示電量，無聲音與震動"
+    override val liveOnLine = "常駐模式：即時小工具與通知"
 
     override val notifChannel = "電池提醒"
     override val notifChannelDesc = "充電上限與過熱"

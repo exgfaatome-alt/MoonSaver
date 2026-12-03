@@ -273,6 +273,7 @@ private fun ProtectionSummary(prefs: Prefs, snap: BatterySnapshot, s: S) {
             add("• " + if (prefs.tempAlertEnabled) s.tempAlertAbove(prefs.tempThreshold) else s.tempAlertOff)
             add("• " + s.discreetSampling(prefs.sampleInterval))
             if (prefs.standbyEnabled) add("• " + s.standbyOnLine)
+            if (prefs.liveMode) add("• " + s.liveOnLine)
             if (snap.isPlugged && snap.level >= prefs.chargeThreshold) add(s.unplugNow)
         }
         lines.forEach { Text(it, color = TextDim, style = MaterialTheme.typography.bodySmall) }
